@@ -82,7 +82,11 @@ public class PurchaseOrders {
         );
     }
 
-    public void aprovePurchase (){
+    public void approvePurchase() {
+        if (this.status == PurchaseOrdersStatus.APPROVED) {
+            throw new IllegalStateException("Purchase order is already approved");
+        }
+
         this.status = PurchaseOrdersStatus.APPROVED;
     }
 
