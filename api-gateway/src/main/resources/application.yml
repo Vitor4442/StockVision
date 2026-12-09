@@ -1,0 +1,92 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # Inventory Service (8081)
+            - id: inventory-products
+              uri: http://localhost:8081
+              predicates:
+                - Path=/v1/products/**
+
+            - id: inventory-locations
+              uri: http://localhost:8081
+              predicates:
+                - Path=/v1/locations/**
+
+            - id: inventory-stocks
+              uri: http://localhost:8081
+              predicates:
+                - Path=/v1/stocks/**
+
+            - id: inventory-stock-movements
+              uri: http://localhost:8081
+              predicates:
+                - Path=/v1/stocksMovement/**
+
+            # Users Service (8082)
+            - id: users-auth
+              uri: http://localhost:8082
+              predicates:
+                - Path=/v1/auth/**
+
+            - id: users-profile
+              uri: http://localhost:8082
+              predicates:
+                - Path=/v1/users/**
+
+            - id: users-internal-notifications
+              uri: http://localhost:8082
+              predicates:
+                - Path=/internal/notifications/**
+
+            # Finance Service (8083)
+            - id: finance-accounts
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/financial-accounts/**
+
+            - id: finance-categories
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/financial-categories/**
+
+            - id: finance-entries
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/financial-entries/**
+
+            - id: finance-settlements
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/financial-settlements/**
+
+            # Notification Service (8084)
+            - id: notification
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/notifications/**
+
+            # Company Service (8085)
+            - id: company
+              uri: http://localhost:8085
+              predicates:
+                - Path=/v1/companies/**
+
+            # Procurement Service (8086)
+            - id: procurement-orders
+              uri: http://localhost:8086
+              predicates:
+                - Path=/v1/purchase-orders/**
+
+            - id: procurement-order-items
+              uri: http://localhost:8086
+              predicates:
+                - Path=/v1/purchase-order-items/**
