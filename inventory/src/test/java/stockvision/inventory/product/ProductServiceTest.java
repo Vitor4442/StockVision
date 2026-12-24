@@ -58,7 +58,6 @@ class ProductServiceTest {
                 "Teclado Mecânico",
                 "TEC-001",
                 "Teclado RGB",
-                true,
                 new BigDecimal("350.00"),
                 new BigDecimal("200.00")
         );
@@ -183,7 +182,6 @@ class ProductServiceTest {
                     "Teclado Mecânico",
                     "TEC-NEW-002",
                     "Teclado RGB",
-                    true,
                     new BigDecimal("350.00"),
                     new BigDecimal("200.00")
             );
@@ -211,7 +209,6 @@ class ProductServiceTest {
                     "Teclado Mecânico",
                     "TEC-EXISTENTE",
                     "Teclado RGB",
-                    true,
                     new BigDecimal("350.00"),
                     new BigDecimal("200.00")
             );
