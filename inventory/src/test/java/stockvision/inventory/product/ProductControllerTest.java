@@ -170,7 +170,7 @@ class ProductControllerTest {
         void shouldReturnConflictWhenDatabaseRejectsDuplicateSku() throws Exception {
             when(productService.createProduct(any(ProductRequestDTO.class)))
                     .thenThrow(new DataIntegrityViolationException("duplicate key",
-                            new ConstraintViolationException("duplicate key", new SQLException(), "uk_product_sku")));
+                            new ConstraintViolationException("duplicate key", new SQLException("duplicate key", "23505"), "uk_product_sku")));
 
             mockMvc.perform(post("/v1/products")
                             .contentType(MediaType.APPLICATION_JSON)

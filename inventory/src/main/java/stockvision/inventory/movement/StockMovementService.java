@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -22,7 +21,6 @@ import stockvision.inventory.stock.Stock;
 import stockvision.inventory.stock.StockMapper;
 import stockvision.inventory.stock.StockRepository;
 import stockvision.inventory.stock.dto.StockResponseDTO;
-import stockvision.inventory.stock.dto.UpdateStockQuantityDTO;
 
 import java.util.UUID;
 
@@ -185,12 +183,4 @@ public class StockMovementService {
             throw new IllegalStateException("O estoque foi alterado por outro usuário simultaneamente. Tente novamente.", e);
         }
     }
-
-    @Recover
-    public StockResponseDTO recoverRemoveQuantity( ObjectOptimisticLockingFailureException e,  Long productId,  Long locationId, UpdateStockQuantityDTO dto) {
-        log.error("Excedido o número de tentativas para o produto {} no local {}", productId, locationId, e);
-        throw new IllegalStateException("O sistema está sob alta carga. Não foi possível atualizar o estoque. Tente novamente.", e);
-    }
-
-
 }

@@ -36,7 +36,8 @@ public class Stock {
     private BigDecimal quantity;
 
     @Column(nullable = false, precision = 38, scale = 2)
-    private BigDecimal minimumQuantity;
+    @Builder.Default
+    private BigDecimal minimumQuantity = BigDecimal.ZERO;
 
     @Column(unique = true)
     private String trackingCode;

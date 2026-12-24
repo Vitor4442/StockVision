@@ -42,11 +42,6 @@ spring:
               predicates:
                 - Path=/v1/users/**
 
-            - id: users-internal-notifications
-              uri: ${USERS_SERVICE_URL:http://localhost:8082}
-              predicates:
-                - Path=/internal/notifications/**
-
             # Finance Service (8083)
             - id: finance-accounts
               uri: ${FINANCE_SERVICE_URL:http://localhost:8083}

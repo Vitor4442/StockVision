@@ -46,64 +46,43 @@ O Inventory Service publica um alerta quando uma saída deixa o saldo igual ou a
 
 - JDK 21
 - Docker
-- PostgreSQL, RabbitMQ e, para testar e-mails, Mailpit
+- OpenSSL
 
-Suba os serviços de apoio em containers:
+### Preparar o ambiente
 
-```bash
-docker run -d --name stockvision-postgres \
-  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
-  -p 5432:5432 postgres:16-alpine
-
-docker exec stockvision-postgres sh -c 'until pg_isready -U postgres; do sleep 1; done'
-docker exec stockvision-postgres createdb -U postgres inventory_db
-docker exec stockvision-postgres createdb -U postgres users_db
-docker exec stockvision-postgres createdb -U postgres notification_db
-docker exec stockvision-postgres createdb -U postgres company_db
-docker exec stockvision-postgres createdb -U postgres finances_db
-docker exec stockvision-postgres createdb -U postgres procurements_db
-
-docker run -d --name stockvision-rabbitmq \
-  -e RABBITMQ_DEFAULT_USER=stockvision \
-  -e RABBITMQ_DEFAULT_PASS=stockvision_dev_123 \
-  -p 5672:5672 -p 15672:15672 rabbitmq:4-management
-
-docker run -d --name stockvision-mailpit \
-  -p 1025:1025 -p 8025:8025 axllent/mailpit
-```
-
-O Mailpit fica disponível em `http://localhost:8025`. As aplicações usam por padrão o PostgreSQL em `localhost:5432`, o RabbitMQ em `localhost:5672` e o SMTP em `localhost:1025`.
-
-### Iniciar as aplicações
-
-Abra um terminal para cada serviço. Os wrappers Maven ficam dentro de cada diretório:
+Rode uma vez, na raiz do projeto:
 
 ```bash
-cd inventory
-SPRING_DATASOURCE_PASSWORD=postgres \
-JWT_PUBLIC_KEY_LOCATION="file:$(realpath ../users/keys/public.pem)" \
-./mvnw spring-boot:run
+./scripts/setup-dev.sh
 ```
+
+O script gera as chaves JWT em `keys/` e cria o `.env` com as senhas e o token interno. Os dois ficam fora do Git e o script nunca sobrescreve o que já existe. As variáveis disponíveis estão em `.env.example`.
+
+O PostgreSQL e o RabbitMQ só aplicam a senha na primeira vez que sobem. Se você já tem um dos dois rodando, coloque a senha atual dele no `.env`.
+
+### Subir tudo com Docker
 
 ```bash
-cd users
-SPRING_DATASOURCE_PASSWORD=postgres \
-JWT_PRIVATE_KEY_PATH="$(realpath keys/private.pem)" \
-JWT_PUBLIC_KEY_PATH="$(realpath keys/public.pem)" \
-./mvnw spring-boot:run
+docker compose up -d --build
 ```
+
+A API responde pelo gateway em `http://localhost:8080` e o Mailpit fica em `http://localhost:8025`. Se alguma porta já estiver em uso, troque-a no `.env`.
+
+### Rodar os serviços fora do Docker
+
+Suba só os serviços de apoio:
 
 ```bash
-cd notification
-SPRING_DATASOURCE_PASSWORD=postgres ./mvnw spring-boot:run
+docker compose up -d postgres rabbitmq mailpit
 ```
+
+Depois, inicie cada aplicação em um terminal, trocando `inventory` pelo diretório do serviço:
 
 ```bash
-cd company
-SPRING_DATASOURCE_PASSWORD=postgres ./mvnw spring-boot:run
+cd inventory && ./mvnw spring-boot:run
 ```
 
-Cada serviço aplica suas migrations ao iniciar. URLs, credenciais e portas podem ser substituídas pelas variáveis `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e `SERVER_PORT`. A configuração de JWT do Inventory Service deve apontar para a mesma chave pública usada pelo Users Service.
+As aplicações leem o `.env` da raiz, tanto pelo terminal quanto pela IDE, e usam por padrão o PostgreSQL em `localhost:5432`, o RabbitMQ em `localhost:5672` e o SMTP em `localhost:1025`. Cada serviço aplica suas migrations ao iniciar. A URL do banco pode ser trocada pela variável `SPRING_DATASOURCE_URL`.
 
 ## API
 

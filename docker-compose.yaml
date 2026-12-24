@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
       POSTGRES_DB: postgres
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-stockvision}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?rode ./scripts/setup-dev.sh}
     ports:
       - "${RABBITMQ_PORT:-5672}:5672"
       - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
@@ -56,14 +56,14 @@ services:
       SERVER_PORT: 8081
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
-      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?rode ./scripts/setup-dev.sh}
+      JWT_KEYS_DIR: /run/keys
     volumes:
-      - ./inventory/src/main/resources/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${INVENTORY_PORT:-8081}:8081"
     depends_on:
@@ -82,13 +82,12 @@ services:
       SERVER_PORT: 8082
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/users_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
-      JWT_PRIVATE_KEY_PATH: /run/keys/private.pem
-      JWT_PUBLIC_KEY_PATH: /run/keys/public.pem
-      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-stockvision-dev-internal-api-token-2026}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
+      JWT_KEYS_DIR: /run/keys
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?rode ./scripts/setup-dev.sh}
     volumes:
-      - ./users/keys/private.pem:/run/keys/private.pem:ro
-      - ./users/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/private.pem:/run/keys/private.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${USERS_PORT:-8082}:8082"
     depends_on:
@@ -106,19 +105,19 @@ services:
       SERVER_PORT: 8084
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?rode ./scripts/setup-dev.sh}
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
       MAIL_FROM: ${MAIL_FROM:-no-reply@stockvision.local}
       USERS_SERVICE_URL: http://users:8082
-      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-stockvision-dev-internal-api-token-2026}
-      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?rode ./scripts/setup-dev.sh}
+      JWT_KEYS_DIR: /run/keys
     volumes:
-      - ./users/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${NOTIFICATION_PORT:-8084}:8084"
     depends_on:
@@ -139,14 +138,14 @@ services:
       SERVER_PORT: 8083
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/finances_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
-      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?rode ./scripts/setup-dev.sh}
+      JWT_KEYS_DIR: /run/keys
     volumes:
-      - ./users/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${FINANCE_PORT:-8083}:8083"
     depends_on:
@@ -165,10 +164,10 @@ services:
       SERVER_PORT: 8085
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/company_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
-      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
+      JWT_KEYS_DIR: /run/keys
     volumes:
-      - ./users/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${COMPANY_PORT:-8085}:8085"
     depends_on:
@@ -186,15 +185,15 @@ services:
       SERVER_PORT: 8086
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/procurements_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?rode ./scripts/setup-dev.sh}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?rode ./scripts/setup-dev.sh}
       INVENTORY_SERVICE_URL: http://inventory:8081
-      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+      JWT_KEYS_DIR: /run/keys
     volumes:
-      - ./users/keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
     ports:
       - "${PROCUREMENT_PORT:-8086}:8086"
     depends_on:

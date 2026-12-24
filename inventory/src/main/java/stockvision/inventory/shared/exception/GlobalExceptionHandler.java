@@ -11,11 +11,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final String SKU_CONSTRAINT = "uk_product_sku";
+    private static final Set<String> CONFLICT_SQL_STATES = Set.of(
+            "23505", // valor único duplicado
+            "23503"  // registro em uso por outra tabela
+    );
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
@@ -80,8 +85,13 @@ public class GlobalExceptionHandler {
     // Última barreira: o banco recusou a gravação, por exemplo com dois cadastros simultâneos do mesmo SKU.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
-        boolean duplicateSku = ex.getCause() instanceof ConstraintViolationException violation
-                && SKU_CONSTRAINT.equalsIgnoreCase(violation.getConstraintName());
+        // Outras violações, como campo obrigatório nulo, são falhas nossas e devem continuar como erro 500.
+        if (!(ex.getCause() instanceof ConstraintViolationException violation)
+                || !CONFLICT_SQL_STATES.contains(violation.getSQLState())) {
+            throw ex;
+        }
+
+        boolean duplicateSku = SKU_CONSTRAINT.equalsIgnoreCase(violation.getConstraintName());
 
         Map<String, Object> body = new HashMap<>();
         body.put("timestamp", LocalDateTime.now());

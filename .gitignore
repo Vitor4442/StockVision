@@ -25,6 +25,11 @@ target/
 # Environment
 .env
 .env.*
+!.env.example
+
+# Chaves
+/keys/
+*.pem
 
 # OS
 .DS_Store

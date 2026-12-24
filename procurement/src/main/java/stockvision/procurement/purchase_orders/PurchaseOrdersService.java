@@ -46,7 +46,7 @@ public class PurchaseOrdersService {
 
         PurchaseOrders entity = getEntityById(id);
 
-        entity.aprovePurchase();
+        entity.approvePurchase();
 
         ProcurementAproveEvent event = entity.toApproveEvent();
 

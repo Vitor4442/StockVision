@@ -27,4 +27,10 @@ class StockTest {
 
         assertEquals(0, stock.getQuantity().signum());
     }
+
+    @Test
+    void deveIniciarComQuantidadeMinimaZero() {
+        assertEquals(BigDecimal.ZERO, Stock.builder().build().getMinimumQuantity());
+        assertEquals(BigDecimal.ZERO, new Stock().getMinimumQuantity());
+    }
 }
