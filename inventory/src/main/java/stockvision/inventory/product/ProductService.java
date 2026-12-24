@@ -50,14 +50,9 @@ public class ProductService {
 
     @Transactional
     public ProductResponseDTO updateProduct(Long id, ProductRequestDTO dto) {
-
-        if(productRepository.existsBySku(dto.sku())){
-            throw new DuplicateSkuException("Ja existe produto com esse SKU: " + dto.sku());
-        }
-
         Product product = productRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com id: " + id));
 
-        if (!product.getSku().equalsIgnoreCase(dto.sku()) && productRepository.existsBySku(dto.sku())) {
+        if (!product.getSku().equals(dto.sku()) && productRepository.existsBySku(dto.sku())) {
             throw new DuplicateSkuException("O novo SKU informado já pertence a outro produto: " + dto.sku());
         }
 
