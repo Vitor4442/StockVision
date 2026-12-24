@@ -103,7 +103,7 @@ services:
     container_name: stockvision-notification
     restart: unless-stopped
     environment:
-      SERVER_PORT: 8083
+      SERVER_PORT: 8084
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
@@ -120,7 +120,7 @@ services:
     volumes:
       - ./users/keys/public.pem:/run/keys/public.pem:ro
     ports:
-      - "${NOTIFICATION_PORT:-8083}:8083"
+      - "${NOTIFICATION_PORT:-8084}:8084"
     depends_on:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
@@ -136,17 +136,22 @@ services:
     container_name: stockvision-finance
     restart: unless-stopped
     environment:
-      SERVER_PORT: 8084
+      SERVER_PORT: 8083
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/finances_db
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
       JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
     volumes:
       - ./users/keys/public.pem:/run/keys/public.pem:ro
     ports:
-      - "${FINANCE_PORT:-8084}:8084"
+      - "${FINANCE_PORT:-8083}:8083"
     depends_on:
       postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
 
   company:
     build:
@@ -168,6 +173,60 @@ services:
       - "${COMPANY_PORT:-8085}:8085"
     depends_on:
       postgres: { condition: service_healthy }
+
+  procurement:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: procurement
+    container_name: stockvision-procurement
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8086
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/procurements_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-juju2001}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-stockvision}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-stockvision_dev_123}
+      INVENTORY_SERVICE_URL: http://inventory:8081
+      JWT_PUBLIC_KEY_LOCATION: file:/run/keys/public.pem
+    volumes:
+      - ./users/keys/public.pem:/run/keys/public.pem:ro
+    ports:
+      - "${PROCUREMENT_PORT:-8086}:8086"
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      inventory: { condition: service_started }
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: api-gateway
+    container_name: stockvision-api-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      INVENTORY_SERVICE_URL: http://inventory:8081
+      USERS_SERVICE_URL: http://users:8082
+      FINANCE_SERVICE_URL: http://finance:8083
+      NOTIFICATION_SERVICE_URL: http://notification:8084
+      COMPANY_SERVICE_URL: http://company:8085
+      PROCUREMENT_SERVICE_URL: http://procurement:8086
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      inventory: { condition: service_started }
+      users: { condition: service_started }
+      finance: { condition: service_started }
+      notification: { condition: service_started }
+      company: { condition: service_started }
+      procurement: { condition: service_started }
 
 volumes:
   postgres_data:
