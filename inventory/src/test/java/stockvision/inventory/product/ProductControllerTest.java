@@ -2,6 +2,7 @@ package stockvision.inventory.product;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +23,7 @@ import stockvision.inventory.shared.exception.DuplicateSkuException;
 import stockvision.inventory.shared.exception.ResourceNotFoundException;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -160,6 +163,20 @@ class ProductControllerTest {
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(productService);
+        }
+
+        @Test
+        @DisplayName("Deve retornar 409 Conflict quando o banco recusar o SKU duplicado")
+        void shouldReturnConflictWhenDatabaseRejectsDuplicateSku() throws Exception {
+            when(productService.createProduct(any(ProductRequestDTO.class)))
+                    .thenThrow(new DataIntegrityViolationException("duplicate key",
+                            new ConstraintViolationException("duplicate key", new SQLException(), "uk_product_sku")));
+
+            mockMvc.perform(post("/v1/products")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(requestDTO)))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.error").value("Conflito de SKU"));
         }
     }
 

@@ -227,6 +227,27 @@ class ProductServiceTest {
         }
 
         @Test
+        @DisplayName("Deve checar duplicidade quando o SKU mudar apenas entre maiúsculas e minúsculas")
+        void shouldCheckDuplicateWhenOnlySkuCaseChanges() {
+            String novoSku = product.getSku().toLowerCase();
+            ProductRequestDTO updatedDto = new ProductRequestDTO(
+                    "Teclado Mecânico",
+                    novoSku,
+                    "Teclado RGB",
+                    new BigDecimal("350.00"),
+                    new BigDecimal("200.00")
+            );
+
+            when(productRepository.findById(1L)).thenReturn(Optional.of(product));
+            when(productRepository.existsBySku(novoSku)).thenReturn(true);
+
+            assertThatThrownBy(() -> productService.updateProduct(1L, updatedDto))
+                    .isInstanceOf(DuplicateSkuException.class);
+
+            verify(productRepository, never()).save(any());
+        }
+
+        @Test
         @DisplayName("Deve lançar ResourceNotFoundException ao tentar atualizar produto inexistente")
         void shouldThrowResourceNotFoundExceptionWhenUpdatingNonExistingProduct() {
             when(productRepository.findById(99L)).thenReturn(Optional.empty());

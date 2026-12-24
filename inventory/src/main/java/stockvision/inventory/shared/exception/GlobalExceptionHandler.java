@@ -1,6 +1,8 @@
 package stockvision.inventory.shared.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,6 +14,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final String SKU_CONSTRAINT = "uk_product_sku";
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
@@ -68,6 +72,24 @@ public class GlobalExceptionHandler {
         body.put("status", HttpStatus.CONFLICT.value()); // HTTP 409 Conflict
         body.put("error", "A quantidade solicitada para movimentação é superior ao estoque disponível.");
         body.put("message", ex.getMessage());
+        body.put("path", request.getRequestURI());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    // Última barreira: o banco recusou a gravação, por exemplo com dois cadastros simultâneos do mesmo SKU.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        boolean duplicateSku = ex.getCause() instanceof ConstraintViolationException violation
+                && SKU_CONSTRAINT.equalsIgnoreCase(violation.getConstraintName());
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.CONFLICT.value()); // HTTP 409 Conflict
+        body.put("error", duplicateSku ? "Conflito de SKU" : "Conflito de dados");
+        body.put("message", duplicateSku
+                ? "O SKU informado já pertence a outro produto"
+                : "A operação conflita com dados já existentes");
         body.put("path", request.getRequestURI());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
