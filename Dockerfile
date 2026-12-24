@@ -10,5 +10,5 @@ RUN addgroup -S spring && adduser -S spring -G spring
 ARG MODULE
 COPY --from=builder /workspace/${MODULE}/target/*.jar /app/app.jar
 USER spring:spring
-EXPOSE 8081 8082 8083 8084
+EXPOSE 8080 8081 8082 8083 8084 8085 8086
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

@@ -1,23 +1,24 @@
 package stockvision.inventory.product;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import stockvision.inventory.product.dto.ProductRequestDTO;
 import stockvision.inventory.product.dto.ProductResponseDTO;
 import stockvision.inventory.shared.exception.DuplicateSkuException;
 import stockvision.inventory.shared.exception.ResourceNotFoundException;
-import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -29,6 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class ProductControllerTest {
 
     @Autowired
@@ -37,7 +39,7 @@ class ProductControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockitoBean
+    @MockBean
     private ProductService productService;
 
     private ProductRequestDTO requestDTO;
@@ -49,7 +51,6 @@ class ProductControllerTest {
                 "Teclado Mecânico",
                 "TEC-001",
                 "Teclado RGB",
-                true,
                 new BigDecimal("350.00"),
                 new BigDecimal("200.00")
         );
@@ -149,7 +150,6 @@ class ProductControllerTest {
                     "",
                     "SKU-123",
                     "Descrição",
-                    true,
                     null,
                     new BigDecimal("10.00")
             );

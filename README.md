@@ -6,10 +6,13 @@ Backend para controle de empresas, produtos, locais e saldos de estoque. O repos
 
 | Aplicação | Diretório | Porta padrão | Responsabilidade |
 | --- | --- | ---: | --- |
+| API Gateway | `api-gateway/` | 8080 | Entrada única que encaminha as rotas para os serviços |
 | Inventory Service | `inventory/` | 8081 | Produtos, locais, saldos e movimentações |
 | Users Service | `users/` | 8082 | Cadastro, login e emissão de tokens JWT |
-| Notification Service | `notification/` | 8083 | Consumo de alertas de estoque baixo e envio de e-mails |
+| Finance Service | `finance/` | 8083 | Contas, categorias, lançamentos e baixas financeiras |
+| Notification Service | `notification/` | 8084 | Consumo de alertas de estoque baixo e envio de e-mails |
 | Company Service | `company/` | 8085 | Cadastro e gerenciamento de empresas |
+| Procurement Service | `procurement/` | 8086 | Pedidos de compra e aprovação |
 
 ## Arquitetura
 
@@ -57,6 +60,8 @@ docker exec stockvision-postgres createdb -U postgres inventory_db
 docker exec stockvision-postgres createdb -U postgres users_db
 docker exec stockvision-postgres createdb -U postgres notification_db
 docker exec stockvision-postgres createdb -U postgres company_db
+docker exec stockvision-postgres createdb -U postgres finances_db
+docker exec stockvision-postgres createdb -U postgres procurements_db
 
 docker run -d --name stockvision-rabbitmq \
   -e RABBITMQ_DEFAULT_USER=stockvision \
